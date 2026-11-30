@@ -13,6 +13,10 @@ def evaluate_password(password: str) -> str:
         issues.append("немає малих літер")
     if not any(ch.isupper() for ch in password):
         issues.append("немає великих літер")
+    if not any(ch.isdigit() for ch in password):
+        issues.append("немає цифр")
+    if not any(not ch.isalnum() and not ch.isspace() for ch in password):
+        issues.append("немає спеціальних символів")
 
     if not issues:
         return "надійний"
