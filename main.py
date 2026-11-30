@@ -1,12 +1,30 @@
 """Точка входу консольного застосунку перевірки надійності пароля."""
 
+import ctypes
 import sys
 
 from checker import evaluate_password
 
 
+def configure_console_encoding() -> None:
+    """Налаштовує кодування UTF-8 для введення і виведення в консолі Windows."""
+    if sys.platform == "win32":
+        try:
+            ctypes.windll.kernel32.SetConsoleCP(65001)
+            ctypes.windll.kernel32.SetConsoleOutputCP(65001)
+        except OSError:
+            pass
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8")
+            except (OSError, ValueError):
+                pass
+
+
 def main() -> int:
     """Зчитує пароль із консолі та виводить результат його оцінювання."""
+    configure_console_encoding()
     try:
         password = input("Введіть пароль для перевірки: ")
     except EOFError:
