@@ -4,8 +4,10 @@ from checker import evaluate_password
 
 
 def main() -> None:
-    """Запускає базову перевірку роботи модуля."""
-    _ = evaluate_password("")
+    """Зчитує пароль із консолі та виводить результат його оцінювання."""
+    password = input("Введіть пароль для перевірки: ")
+    result = evaluate_password(password)
+    print(result)
 
 
 if __name__ == "__main__":
