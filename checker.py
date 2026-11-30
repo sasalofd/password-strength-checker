@@ -1,7 +1,24 @@
 """Модуль для оцінювання надійності пароля."""
 
 MIN_LENGTH = 8
+MAX_LENGTH = 128
 MAX_REPEATS = 3
+
+
+def validate_input(password: str) -> str | None:
+    """Перевіряє коректність введеного рядка і повертає опис помилки або None."""
+    if not password:
+        return "Помилка: введено порожній рядок. Введіть пароль для перевірки."
+    if any(ch.isspace() for ch in password):
+        return "Помилка: пароль не повинен містити пробілів або символів табуляції."
+    if any(not ch.isprintable() for ch in password):
+        return "Помилка: ввід містить недопустимі керуючі символи."
+    if len(password) > MAX_LENGTH:
+        return (
+            f"Помилка: довжина пароля перевищує максимально допустимі "
+            f"{MAX_LENGTH} символів."
+        )
+    return None
 
 
 def has_consecutive_repeats(password: str, limit: int = MAX_REPEATS) -> bool:
@@ -21,6 +38,10 @@ def has_consecutive_repeats(password: str, limit: int = MAX_REPEATS) -> bool:
 
 def evaluate_password(password: str) -> str:
     """Оцінює пароль за набором правил і повертає статус із поясненням."""
+    error = validate_input(password)
+    if error is not None:
+        return error
+
     issues: list[str] = []
 
     if len(password) < MIN_LENGTH:
