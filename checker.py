@@ -32,9 +32,11 @@ def find_sequences(text):
     if len(text) < 3:
         return []
     patterns = [
-        "1234567890",
+        "0123456789",
         "abcdefghijklmnopqrstuvwxyz",
-        "qwertyuiopasdfghjklzxcvbnm",
+        "qwertyuiop",
+        "asdfghjkl",
+        "zxcvbnm",
     ]
     res = []
     low = text.lower()
