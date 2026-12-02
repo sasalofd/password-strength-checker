@@ -65,6 +65,8 @@ def evaluate_password(password: str) -> str:
         issues.append("немає спеціальних символів")
     if has_consecutive_repeats(password):
         issues.append(f"є {MAX_REPEATS} однакові символи поспіль")
+    if password.lower() in load_common_passwords():
+        issues.append("пароль є серед найпоширеніших")
 
     if not issues:
         return "надійний"
