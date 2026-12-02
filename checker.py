@@ -5,6 +5,14 @@ MAX_LENGTH = 128
 MAX_REPEATS = 3
 COMMON_PASSWORDS_FILE = Path(__file__).resolve().parent / "common_passwords.txt"
 
+SCORE_LENGTH = 20
+SCORE_LOWER = 10
+SCORE_UPPER = 10
+SCORE_DIGIT = 15
+SCORE_SPECIAL = 15
+SCORE_NO_REPEATS = 15
+SCORE_NOT_COMMON = 15
+
 
 def load_common_passwords(filepath: Path = COMMON_PASSWORDS_FILE) -> set[str]:
     """Зчитує перелік найпоширеніших паролів із текстового файлу."""
@@ -46,28 +54,58 @@ def has_consecutive_repeats(password: str, limit: int = MAX_REPEATS) -> bool:
 
 
 def evaluate_password(password: str) -> str:
-    """Оцінює пароль за набором правил і повертає статус із поясненням."""
+    """Оцінює пароль за всіма правилами включно зі словником і повертає бал 0–100."""
     error = validate_input(password)
     if error is not None:
         return error
 
-    issues: list[str] = []
+    score = 0
+    gained: list[str] = []
+    missing: list[str] = []
 
-    if len(password) < MIN_LENGTH:
-        issues.append(f"довжина менше {MIN_LENGTH} символів")
-    if not any(ch.islower() for ch in password):
-        issues.append("немає малих літер")
-    if not any(ch.isupper() for ch in password):
-        issues.append("немає великих літер")
-    if not any(ch.isdigit() for ch in password):
-        issues.append("немає цифр")
-    if not any(not ch.isalnum() and not ch.isspace() for ch in password):
-        issues.append("немає спеціальних символів")
-    if has_consecutive_repeats(password):
-        issues.append(f"є {MAX_REPEATS} однакові символи поспіль")
-    if password.lower() in load_common_passwords():
-        issues.append("пароль є серед найпоширеніших")
+    if len(password) >= MIN_LENGTH:
+        score += SCORE_LENGTH
+        gained.append(f"довжина +{SCORE_LENGTH}")
+    else:
+        missing.append(f"довжина від {MIN_LENGTH}")
 
-    if not issues:
-        return "надійний"
-    return "слабкий: " + ", ".join(issues)
+    if any(ch.islower() for ch in password):
+        score += SCORE_LOWER
+        gained.append(f"малі літери +{SCORE_LOWER}")
+    else:
+        missing.append("малі літери")
+
+    if any(ch.isupper() for ch in password):
+        score += SCORE_UPPER
+        gained.append(f"великі літери +{SCORE_UPPER}")
+    else:
+        missing.append("великі літери")
+
+    if any(ch.isdigit() for ch in password):
+        score += SCORE_DIGIT
+        gained.append(f"цифри +{SCORE_DIGIT}")
+    else:
+        missing.append("цифри")
+
+    if any(not ch.isalnum() and not ch.isspace() for ch in password):
+        score += SCORE_SPECIAL
+        gained.append(f"спецсимволи +{SCORE_SPECIAL}")
+    else:
+        missing.append("спецсимволи")
+
+    if not has_consecutive_repeats(password):
+        score += SCORE_NO_REPEATS
+        gained.append(f"без повторів +{SCORE_NO_REPEATS}")
+    else:
+        missing.append("відсутність повторів")
+
+    if password.lower() not in load_common_passwords():
+        score += SCORE_NOT_COMMON
+        gained.append(f"не серед найпоширеніших +{SCORE_NOT_COMMON}")
+    else:
+        missing.append("відсутність у списку найпоширеніших")
+
+    gained_text = ", ".join(gained) if gained else "немає"
+    if not missing:
+        return f"оцінка {score}/100 (нараховано: {gained_text})"
+    return f"оцінка {score}/100 (нараховано: {gained_text}; не вистачає: {', '.join(missing)})"
