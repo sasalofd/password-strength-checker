@@ -3,6 +3,13 @@ MIN_LENGTH = 8
 MAX_LENGTH = 128
 MAX_REPEATS = 3
 
+SCORE_LENGTH = 25
+SCORE_LOWER = 10
+SCORE_UPPER = 10
+SCORE_DIGIT = 15
+SCORE_SPECIAL = 20
+SCORE_NO_REPEATS = 20
+
 
 def validate_input(password: str) -> str | None:
     """Перевіряє коректність введеного рядка і повертає опис помилки або None."""
@@ -36,7 +43,7 @@ def has_consecutive_repeats(password: str, limit: int = MAX_REPEATS) -> bool:
 
 
 def evaluate_password(password: str) -> str:
-    """Оцінює пароль за набором правил і повертає статус із поясненням."""
+    """Оцінює пароль за набором правил і повертає оцінку з поясненням."""
     error = validate_input(password)
     if error is not None:
         return error
@@ -46,42 +53,42 @@ def evaluate_password(password: str) -> str:
     missing: list[str] = []
 
     if len(password) >= MIN_LENGTH:
-        score += 25
-        gained.append("довжина +25")
+        score += SCORE_LENGTH
+        gained.append(f"довжина +{SCORE_LENGTH}")
     else:
         missing.append(f"довжина від {MIN_LENGTH}")
 
     if any(ch.islower() for ch in password):
-        score += 10
-        gained.append("малі літери +10")
+        score += SCORE_LOWER
+        gained.append(f"малі літери +{SCORE_LOWER}")
     else:
         missing.append("малі літери")
 
     if any(ch.isupper() for ch in password):
-        score += 10
-        gained.append("великі літери +10")
+        score += SCORE_UPPER
+        gained.append(f"великі літери +{SCORE_UPPER}")
     else:
         missing.append("великі літери")
 
     if any(ch.isdigit() for ch in password):
-        score += 15
-        gained.append("цифри +15")
+        score += SCORE_DIGIT
+        gained.append(f"цифри +{SCORE_DIGIT}")
     else:
         missing.append("цифри")
 
     if any(not ch.isalnum() and not ch.isspace() for ch in password):
-        score += 20
-        gained.append("спецсимволи +20")
+        score += SCORE_SPECIAL
+        gained.append(f"спецсимволи +{SCORE_SPECIAL}")
     else:
         missing.append("спецсимволи")
 
     if not has_consecutive_repeats(password):
-        score += 20
-        gained.append("без повторів +20")
+        score += SCORE_NO_REPEATS
+        gained.append(f"без повторів +{SCORE_NO_REPEATS}")
     else:
         missing.append("відсутність повторів")
 
-    if not missing:
-        return f"оцінка {score}/100 ({', '.join(gained)})"
     gained_text = ", ".join(gained) if gained else "немає"
+    if not missing:
+        return f"оцінка {score}/100 (нараховано: {gained_text})"
     return f"оцінка {score}/100 (нараховано: {gained_text}; не вистачає: {', '.join(missing)})"
