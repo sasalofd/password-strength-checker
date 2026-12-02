@@ -1,7 +1,17 @@
+from pathlib import Path
 
 MIN_LENGTH = 8
 MAX_LENGTH = 128
 MAX_REPEATS = 3
+COMMON_PASSWORDS_FILE = Path(__file__).resolve().parent / "common_passwords.txt"
+
+
+def load_common_passwords(filepath: Path = COMMON_PASSWORDS_FILE) -> set[str]:
+    """Зчитує перелік найпоширеніших паролів із текстового файлу."""
+    if not filepath.exists():
+        return set()
+    with filepath.open("r", encoding="utf-8") as f:
+        return {line.strip().lower() for line in f if line.strip()}
 
 
 def validate_input(password: str) -> str | None:
@@ -55,6 +65,8 @@ def evaluate_password(password: str) -> str:
         issues.append("немає спеціальних символів")
     if has_consecutive_repeats(password):
         issues.append(f"є {MAX_REPEATS} однакові символи поспіль")
+    if password.lower() in load_common_passwords():
+        issues.append("пароль є серед найпоширеніших")
 
     if not issues:
         return "надійний"
