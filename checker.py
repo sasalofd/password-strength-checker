@@ -28,6 +28,25 @@ def classify_char(ch):
     return "інше"
 
 
+def find_sequences(text):
+    if len(text) < 3:
+        return []
+    patterns = [
+        "1234567890",
+        "abcdefghijklmnopqrstuvwxyz",
+        "qwertyuiopasdfghjklzxcvbnm",
+    ]
+    res = []
+    low = text.lower()
+    for i in range(len(low) - 2):
+        chunk = low[i:i + 3]
+        for p in patterns:
+            if chunk in p or chunk[::-1] in p:
+                res.append(text[i:i + 3])
+                break
+    return res
+
+
 def load_common_passwords(filepath: Path = COMMON_PASSWORDS_FILE) -> set[str]:
     """Зчитує перелік найпоширеніших паролів із текстового файлу."""
     if not filepath.exists():
@@ -121,7 +140,10 @@ def evaluate_password(password: str) -> str:
     else:
         missing.append("відсутність у списку найпоширеніших")
 
+    seqs = find_sequences(password)
+    seq_note = f"; знайдено послідовності: {', '.join(seqs)}" if seqs else ""
+
     gained_text = ", ".join(gained) if gained else "немає"
     if not missing:
-        return f"оцінка {score}/100 (нараховано: {gained_text})"
-    return f"оцінка {score}/100 (нараховано: {gained_text}; не вистачає: {', '.join(missing)})"
+        return f"оцінка {score}/100 (нараховано: {gained_text}){seq_note}"
+    return f"оцінка {score}/100 (нараховано: {gained_text}; не вистачає: {', '.join(missing)}){seq_note}"
