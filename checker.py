@@ -1,4 +1,5 @@
 from pathlib import Path
+from string_utils import is_control, is_punctuation, is_symbol
 
 MIN_LENGTH = 8
 MAX_LENGTH = 128
@@ -12,6 +13,19 @@ SCORE_DIGIT = 15
 SCORE_SPECIAL = 15
 SCORE_NO_REPEATS = 15
 SCORE_NOT_COMMON = 15
+
+
+def classify_char(ch):
+    # классификация символа юникода через подключенный модуль string_utils
+    if is_control(ch):
+        return "керуючий"
+    if ch.isalpha():
+        return "літера"
+    if ch.isdigit():
+        return "цифра"
+    if is_punctuation(ch) or is_symbol(ch):
+        return "розділовий знак"
+    return "інше"
 
 
 def load_common_passwords(filepath: Path = COMMON_PASSWORDS_FILE) -> set[str]:
@@ -28,7 +42,7 @@ def validate_input(password: str) -> str | None:
         return "Помилка: введено порожній рядок. Введіть пароль для перевірки."
     if any(ch.isspace() for ch in password):
         return "Помилка: пароль не повинен містити пробілів або символів табуляції."
-    if any(not ch.isprintable() for ch in password):
+    if any(classify_char(ch) == "керуючий" or not ch.isprintable() for ch in password):
         return "Помилка: ввід містить недопустимі керуючі символи."
     if len(password) > MAX_LENGTH:
         return (
@@ -59,6 +73,8 @@ def evaluate_password(password: str) -> str:
     if error is not None:
         return error
 
+    kinds = [classify_char(ch) for ch in password]
+
     score = 0
     gained: list[str] = []
     missing: list[str] = []
@@ -69,25 +85,25 @@ def evaluate_password(password: str) -> str:
     else:
         missing.append(f"довжина від {MIN_LENGTH}")
 
-    if any(ch.islower() for ch in password):
+    if any(ch.islower() and k == "літера" for ch, k in zip(password, kinds)):
         score += SCORE_LOWER
         gained.append(f"малі літери +{SCORE_LOWER}")
     else:
         missing.append("малі літери")
 
-    if any(ch.isupper() for ch in password):
+    if any(ch.isupper() and k == "літера" for ch, k in zip(password, kinds)):
         score += SCORE_UPPER
         gained.append(f"великі літери +{SCORE_UPPER}")
     else:
         missing.append("великі літери")
 
-    if any(ch.isdigit() for ch in password):
+    if "цифра" in kinds:
         score += SCORE_DIGIT
         gained.append(f"цифри +{SCORE_DIGIT}")
     else:
         missing.append("цифри")
 
-    if any(not ch.isalnum() and not ch.isspace() for ch in password):
+    if any(k in ("розділовий знак", "інше") for k in kinds):
         score += SCORE_SPECIAL
         gained.append(f"спецсимволи +{SCORE_SPECIAL}")
     else:
