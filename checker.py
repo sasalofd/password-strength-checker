@@ -41,21 +41,26 @@ def evaluate_password(password: str) -> str:
     if error is not None:
         return error
 
-    issues: list[str] = []
+    score = 0
+    gained: list[str] = []
 
-    if len(password) < MIN_LENGTH:
-        issues.append(f"довжина менше {MIN_LENGTH} символів")
-    if not any(ch.islower() for ch in password):
-        issues.append("немає малих літер")
-    if not any(ch.isupper() for ch in password):
-        issues.append("немає великих літер")
-    if not any(ch.isdigit() for ch in password):
-        issues.append("немає цифр")
-    if not any(not ch.isalnum() and not ch.isspace() for ch in password):
-        issues.append("немає спеціальних символів")
-    if has_consecutive_repeats(password):
-        issues.append(f"є {MAX_REPEATS} однакові символи поспіль")
+    if len(password) >= MIN_LENGTH:
+        score += 25
+        gained.append("довжина +25")
+    if any(ch.islower() for ch in password):
+        score += 10
+        gained.append("малі літери +10")
+    if any(ch.isupper() for ch in password):
+        score += 10
+        gained.append("великі літери +10")
+    if any(ch.isdigit() for ch in password):
+        score += 15
+        gained.append("цифри +15")
+    if any(not ch.isalnum() and not ch.isspace() for ch in password):
+        score += 20
+        gained.append("спецсимволи +20")
+    if not has_consecutive_repeats(password):
+        score += 20
+        gained.append("без повторів +20")
 
-    if not issues:
-        return "надійний"
-    return "слабкий: " + ", ".join(issues)
+    return f"оцінка {score}/100 ({', '.join(gained)})"
