@@ -43,24 +43,45 @@ def evaluate_password(password: str) -> str:
 
     score = 0
     gained: list[str] = []
+    missing: list[str] = []
 
     if len(password) >= MIN_LENGTH:
         score += 25
         gained.append("довжина +25")
+    else:
+        missing.append(f"довжина від {MIN_LENGTH}")
+
     if any(ch.islower() for ch in password):
         score += 10
         gained.append("малі літери +10")
+    else:
+        missing.append("малі літери")
+
     if any(ch.isupper() for ch in password):
         score += 10
         gained.append("великі літери +10")
+    else:
+        missing.append("великі літери")
+
     if any(ch.isdigit() for ch in password):
         score += 15
         gained.append("цифри +15")
+    else:
+        missing.append("цифри")
+
     if any(not ch.isalnum() and not ch.isspace() for ch in password):
         score += 20
         gained.append("спецсимволи +20")
+    else:
+        missing.append("спецсимволи")
+
     if not has_consecutive_repeats(password):
         score += 20
         gained.append("без повторів +20")
+    else:
+        missing.append("відсутність повторів")
 
-    return f"оцінка {score}/100 ({', '.join(gained)})"
+    if not missing:
+        return f"оцінка {score}/100 ({', '.join(gained)})"
+    gained_text = ", ".join(gained) if gained else "немає"
+    return f"оцінка {score}/100 (нараховано: {gained_text}; не вистачає: {', '.join(missing)})"
