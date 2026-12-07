@@ -4,6 +4,7 @@ import ctypes
 import sys
 
 from checker import evaluate_password
+from tests import run_tests
 
 
 def configure_console_encoding() -> None:
@@ -25,6 +26,8 @@ def configure_console_encoding() -> None:
 def main() -> int:
     """Зчитує пароль із консолі та виводить результат його оцінювання."""
     configure_console_encoding()
+    if len(sys.argv) > 1 and sys.argv[1] == "--test":
+        return run_tests()
     try:
         password = input("Введіть пароль для перевірки: ")
     except EOFError:
