@@ -1,10 +1,12 @@
+import sys
 from pathlib import Path
 from string_utils import is_control, is_punctuation, is_symbol
 
 MIN_LENGTH = 8
 MAX_LENGTH = 128
 MAX_REPEATS = 3
-COMMON_PASSWORDS_FILE = Path(__file__).resolve().parent / "common_passwords.txt"
+BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+COMMON_PASSWORDS_FILE = BASE_DIR / "common_passwords.txt"
 
 SCORE_LENGTH = 20
 SCORE_LOWER = 10
@@ -21,7 +23,7 @@ def classify_char(ch):
         return "керуючий"
     if ch.isalpha():
         return "літера"
-    if ch.isdigit():
+    if ch.isascii() and ch.isdigit():
         return "цифра"
     if is_punctuation(ch) or is_symbol(ch):
         return "розділовий знак"
